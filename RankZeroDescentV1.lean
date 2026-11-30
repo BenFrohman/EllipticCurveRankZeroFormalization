@@ -240,18 +240,71 @@ def nonSelmerClasses : List (ZMod 64) :=
 def isSquareMod64 (x : ZMod 64) : Bool :=
   (List.finRange 64).any fun w => w * w == x
 
-def checkMod64Obstruction : Bool :=
-  nonSelmerClasses.all fun d =>
-    (List.finRange 64).all fun u =>
-      (List.finRange 64).all fun v =>
-        if (u.val % 2 == 1) || (v.val % 2 == 1) then
-          !isSquareMod64 (d * (d ^ 2 * u ^ 4 - 14 * d * u ^ 2 * v ^ 2 - 15 * v ^ 4))
-        else true
+/-- The check for one class `d` (`u`, `v : Fin 64` are read in `ZMod 64` via their values). -/
+def mod64Row (d : ZMod 64) : Bool :=
+  (List.finRange 64).all fun u =>
+    (List.finRange 64).all fun v =>
+      if (u.val % 2 == 1) || (v.val % 2 == 1) then
+        !isSquareMod64 (d * (d ^ 2 * ((u.val : ℕ) : ZMod 64) ^ 4 -
+          14 * d * ((u.val : ℕ) : ZMod 64) ^ 2 * ((v.val : ℕ) : ZMod 64) ^ 2 -
+          15 * ((v.val : ℕ) : ZMod 64) ^ 4))
+      else true
 
--- Kernel evaluation of the finite check (`decide!` is Lean v4.14.0's kernel-only `decide`).
-set_option maxHeartbeats 4000000 in
-theorem mod64_dual_selmer_obstruction : checkMod64Obstruction = true := by
+def checkMod64Obstruction : Bool :=
+  nonSelmerClasses.all mod64Row
+
+-- Kernel evaluation (`decide!` is Lean v4.14.0's kernel-only `decide`), one class at a time.
+set_option maxHeartbeats 1000000 in
+theorem mod64Row_2 : mod64Row (2) = true := by
   decide!
+
+set_option maxHeartbeats 1000000 in
+theorem mod64Row_m2 : mod64Row (-2) = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem mod64Row_3 : mod64Row (3) = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem mod64Row_m3 : mod64Row (-3) = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem mod64Row_5 : mod64Row (5) = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem mod64Row_m5 : mod64Row (-5) = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem mod64Row_6 : mod64Row (6) = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem mod64Row_m6 : mod64Row (-6) = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem mod64Row_10 : mod64Row (10) = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem mod64Row_m10 : mod64Row (-10) = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem mod64Row_30 : mod64Row (30) = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem mod64Row_m30 : mod64Row (-30) = true := by
+  decide!
+
+theorem mod64_dual_selmer_obstruction : checkMod64Obstruction = true := by
+  simp only [checkMod64Obstruction, nonSelmerClasses, List.all_cons, List.all_nil, mod64Row_2, mod64Row_m2, mod64Row_3, mod64Row_m3, mod64Row_5, mod64Row_m5, mod64Row_6, mod64Row_m6, mod64Row_10, mod64Row_m10, mod64Row_30, mod64Row_m30,
+    Bool.and_true]
 
 def Q_1   : EPrimePoint := .zero
 def Q_m1  : EPrimePoint := .some (-1) 0 (by norm_num)

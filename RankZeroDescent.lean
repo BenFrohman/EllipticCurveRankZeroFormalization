@@ -13,6 +13,7 @@ import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.IntervalCases
 
 /-!
 # RankZeroDescent
@@ -198,10 +199,59 @@ def isInsolubleMod64 (d : ℤ) : Bool :=
       else true
 
 -- `decide!` is Lean v4.14.0's kernel-only `decide` (the later `decide +kernel`).
+-- One kernel evaluation per class keeps each check small.
 set_option maxHeartbeats 1000000 in
+theorem isInsolubleMod64_m30 : isInsolubleMod64 (-30) = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem isInsolubleMod64_m10 : isInsolubleMod64 (-10) = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem isInsolubleMod64_m6 : isInsolubleMod64 (-6) = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem isInsolubleMod64_m5 : isInsolubleMod64 (-5) = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem isInsolubleMod64_m3 : isInsolubleMod64 (-3) = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem isInsolubleMod64_m2 : isInsolubleMod64 (-2) = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem isInsolubleMod64_2 : isInsolubleMod64 (2) = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem isInsolubleMod64_3 : isInsolubleMod64 (3) = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem isInsolubleMod64_5 : isInsolubleMod64 (5) = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem isInsolubleMod64_6 : isInsolubleMod64 (6) = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem isInsolubleMod64_10 : isInsolubleMod64 (10) = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem isInsolubleMod64_30 : isInsolubleMod64 (30) = true := by
+  decide!
+
 theorem mod64_dual_selmer_obstruction :
     nonSelmerClasses.all isInsolubleMod64 = true := by
-  decide!
+  simp only [nonSelmerClasses, List.all_cons, List.all_nil, isInsolubleMod64_m30, isInsolubleMod64_m10, isInsolubleMod64_m6, isInsolubleMod64_m5, isInsolubleMod64_m3, isInsolubleMod64_m2, isInsolubleMod64_2, isInsolubleMod64_3, isInsolubleMod64_5, isInsolubleMod64_6, isInsolubleMod64_10, isInsolubleMod64_30,
+    Bool.and_true]
 
 /-! ### Section 5: Homogeneous Bézout Certificates -/
 
@@ -245,16 +295,250 @@ def isSquareNat (n : ℕ) : Bool :=
 `p (p ^ 2 + 7 p v ^ 2 + 16 v ^ 4)` is never a perfect square.
 (`X = p / v ^ 2` with `p < 0` is impossible on `E_shift` since `X ^ 2 + 7 X + 16 > 0`;
 `p = 0` is `T_shift`.) No placeholder. -/
+def boxRow (v : ℕ) : Bool :=
+  v == 0 ||
+    (List.range 3158).all fun p =>
+      p == 0 || Nat.gcd p v != 1 ||
+        !isSquareNat (p * (p * p + 7 * p * (v * v) + 16 * (v * v) * (v * v)))
+
 def checkBoxRange : Bool :=
-  (List.range 57).all fun v =>
-    v == 0 ||
-      (List.range 3158).all fun p =>
-        p == 0 || Nat.gcd p v != 1 ||
-          !isSquareNat (p * (p * p + 7 * p * (v * v) + 16 * (v * v) * (v * v)))
+  (List.range 57).all boxRow
+
+-- One kernel evaluation per denominator root `v`.
+set_option maxHeartbeats 1000000 in
+theorem boxRow_0 : boxRow 0 = true := by
+  decide!
 
 set_option maxHeartbeats 1000000 in
-theorem no_box_solutions_kernel : checkBoxRange = true := by
+theorem boxRow_1 : boxRow 1 = true := by
   decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_2 : boxRow 2 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_3 : boxRow 3 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_4 : boxRow 4 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_5 : boxRow 5 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_6 : boxRow 6 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_7 : boxRow 7 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_8 : boxRow 8 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_9 : boxRow 9 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_10 : boxRow 10 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_11 : boxRow 11 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_12 : boxRow 12 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_13 : boxRow 13 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_14 : boxRow 14 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_15 : boxRow 15 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_16 : boxRow 16 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_17 : boxRow 17 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_18 : boxRow 18 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_19 : boxRow 19 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_20 : boxRow 20 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_21 : boxRow 21 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_22 : boxRow 22 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_23 : boxRow 23 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_24 : boxRow 24 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_25 : boxRow 25 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_26 : boxRow 26 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_27 : boxRow 27 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_28 : boxRow 28 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_29 : boxRow 29 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_30 : boxRow 30 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_31 : boxRow 31 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_32 : boxRow 32 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_33 : boxRow 33 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_34 : boxRow 34 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_35 : boxRow 35 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_36 : boxRow 36 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_37 : boxRow 37 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_38 : boxRow 38 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_39 : boxRow 39 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_40 : boxRow 40 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_41 : boxRow 41 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_42 : boxRow 42 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_43 : boxRow 43 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_44 : boxRow 44 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_45 : boxRow 45 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_46 : boxRow 46 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_47 : boxRow 47 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_48 : boxRow 48 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_49 : boxRow 49 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_50 : boxRow 50 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_51 : boxRow 51 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_52 : boxRow 52 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_53 : boxRow 53 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_54 : boxRow 54 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_55 : boxRow 55 = true := by
+  decide!
+
+set_option maxHeartbeats 1000000 in
+theorem boxRow_56 : boxRow 56 = true := by
+  decide!
+
+theorem no_box_solutions_kernel : checkBoxRange = true := by
+  unfold checkBoxRange
+  rw [List.all_eq_true]
+  intro v hv
+  have hv' : v < 57 := List.mem_range.mp hv
+  interval_cases v <;> simp only [boxRow_0, boxRow_1, boxRow_2, boxRow_3, boxRow_4, boxRow_5, boxRow_6, boxRow_7, boxRow_8, boxRow_9, boxRow_10, boxRow_11, boxRow_12, boxRow_13, boxRow_14, boxRow_15, boxRow_16, boxRow_17, boxRow_18, boxRow_19, boxRow_20, boxRow_21, boxRow_22, boxRow_23, boxRow_24, boxRow_25, boxRow_26, boxRow_27, boxRow_28, boxRow_29, boxRow_30, boxRow_31, boxRow_32, boxRow_33, boxRow_34, boxRow_35, boxRow_36, boxRow_37, boxRow_38, boxRow_39, boxRow_40, boxRow_41, boxRow_42, boxRow_43, boxRow_44, boxRow_45, boxRow_46, boxRow_47, boxRow_48, boxRow_49, boxRow_50, boxRow_51, boxRow_52, boxRow_53, boxRow_54, boxRow_55, boxRow_56]
 
 theorem h_box (P : EShiftPoint) (h0 : P ≠ .zero) (hT : P ≠ T_shift) :
     3157 < pointHeight P := by
