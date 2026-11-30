@@ -36,7 +36,7 @@ jobs:
           lake update 2>&1 | tail -40
           test -f lake-manifest.json
           sha256sum lake-manifest.json
-          git diff --stat -- lake-manifest.json || true
+          git status --short -- lake-manifest.json
       - uses: actions/upload-artifact@v4
         with:
           name: lake-manifest
