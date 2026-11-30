@@ -1,4 +1,10 @@
 /-
+Copyright (c) 2026 Benjamin Stanley Frohman. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Benjamin Stanley Frohman
+-/
+
+/-
 Master assembly of the rank-zero formalization via elementary Kummer maps and height descent.
 
 Status: All local solubility, composition identity, constructive preimages, and Vieta collinearity
@@ -9,6 +15,12 @@ import Mathlib.AlgebraicGeometry.EllipticCurve.Weierstrass
 import Mathlib.AlgebraicGeometry.EllipticCurve.Affine
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic
+
+/-!
+# MasterFormalization
+
+Lean 4 module. Kernel status: see the Kernel certificate CI run for this commit.
+-/
 
 namespace EllipticCurveRankZero
 

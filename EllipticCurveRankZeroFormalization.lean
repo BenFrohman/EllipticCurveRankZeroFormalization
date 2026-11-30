@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 Benjamin Stanley Frohman. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Benjamin Stanley Frohman
+-/
+
 -- Skeleton with corrected models and closed modular lemmas.
 -- Full AddMonoidHom and height descent remain to be completed.
 
@@ -5,6 +11,12 @@ import Mathlib.AlgebraicGeometry.EllipticCurve.Weierstrass
 import Mathlib.AlgebraicGeometry.EllipticCurve.Affine
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic
+
+/-!
+# EllipticCurveRankZeroFormalization
+
+Lean 4 module. Kernel status: see the Kernel certificate CI run for this commit.
+-/
 
 namespace EllipticCurveRankZero
 

@@ -1,10 +1,22 @@
 /-
+Copyright (c) 2026 Benjamin Stanley Frohman. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Benjamin Stanley Frohman
+-/
+
+/-
 Complete case-split architecture for phi being an AddMonoidHom.
 Degenerate cases (zero, T, negation, P+Q=T) closed; polynomial identities in duplication and generic remain.
 -/
 import Mathlib.AlgebraicGeometry.EllipticCurve.Weierstrass
 import Mathlib.AlgebraicGeometry.EllipticCurve.Affine
 import Mathlib.Tactic
+
+/-!
+# PhiHom
+
+Lean 4 module. Kernel status: see the Kernel certificate CI run for this commit.
+-/
 
 namespace EllipticCurveIsogeny
 
