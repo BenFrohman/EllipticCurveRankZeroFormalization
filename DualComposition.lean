@@ -9,6 +9,7 @@ Corrected dual isogeny and composition identity.
 -/
 import Mathlib.AlgebraicGeometry.EllipticCurve.Weierstrass
 import Mathlib.AlgebraicGeometry.EllipticCurve.Affine
+import Mathlib.AlgebraicGeometry.EllipticCurve.Group
 import Mathlib.Tactic
 
 /-!
@@ -34,11 +35,11 @@ lemma E'_Q_Δ_ne_zero : E'_Q.Δ ≠ 0 := by
   simp [E'_Q, Δ, b₂, b₄, b₆, b₈]; norm_num
 
 lemma E_Q_nonsingular {x y : ℚ} (h : E_Q.toAffine.Equation x y) : E_Q.toAffine.Nonsingular x y :=
-  Affine.nonsingular_of_Δ_ne_zero h E_Q_Δ_ne_zero
+  Affine.nonsingular_of_Δ_ne_zero E_Q.toAffine h E_Q_Δ_ne_zero
 
 lemma E'_Q_nonsingular {x y : ℚ} (h : E'_Q.toAffine.Equation x y) :
     E'_Q.toAffine.Nonsingular x y :=
-  Affine.nonsingular_of_Δ_ne_zero h E'_Q_Δ_ne_zero
+  Affine.nonsingular_of_Δ_ne_zero E'_Q.toAffine h E'_Q_Δ_ne_zero
 
 theorem phi_equation {x y : ℚ} (hE : E_Q.toAffine.Equation x y) (hx : x ≠ 2) :
     E'_Q.toAffine.Equation (y ^ 2 / (x - 2) ^ 2)

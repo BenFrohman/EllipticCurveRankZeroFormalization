@@ -10,6 +10,7 @@ Degenerate cases (zero, T, negation, P+Q=T) closed; polynomial identities in dup
 -/
 import Mathlib.AlgebraicGeometry.EllipticCurve.Weierstrass
 import Mathlib.AlgebraicGeometry.EllipticCurve.Affine
+import Mathlib.AlgebraicGeometry.EllipticCurve.Group
 import Mathlib.Tactic
 import DualComposition
 
