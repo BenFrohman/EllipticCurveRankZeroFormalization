@@ -24,7 +24,8 @@ def E : WeierstrassCurve ℚ where
   a₁ := 0; a₂ := 1; a₃ := 0; a₄ := 0; a₆ := -12
 
 theorem E_discriminant : E.Δ = -61440 := by
-  simp [E, WeierstrassCurve.Δ]; norm_num
+  simp [E, WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄,
+        WeierstrassCurve.b₆, WeierstrassCurve.b₈]; norm_num
 
 -- Additional theorems from user messages can be appended and checked via lake build.
 

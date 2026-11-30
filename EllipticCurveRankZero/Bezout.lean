@@ -1,5 +1,17 @@
+/-
+Copyright (c) 2026 Benjamin Stanley Frohman. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Benjamin Stanley Frohman
+-/
+
 -- Bezout identities for the duplication map on the shifted curve
 import Mathlib.Tactic
+
+/-!
+# EllipticCurveRankZero.Bezout
+
+Lean 4 module. Kernel status: see the Kernel certificate CI run for this commit.
+-/
 
 def F_hom (p q : ℤ) : ℤ := (p ^ 2 - 16 * q ^ 2) ^ 2
 def G_hom (p q : ℤ) : ℤ := 4 * p * q * (p ^ 2 + 7 * p * q + 16 * q ^ 2)

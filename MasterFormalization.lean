@@ -31,7 +31,8 @@ def E'_Q : WeierstrassCurve ℚ where
   a₁ := 0; a₂ := -14; a₃ := 0; a₄ := -15; a₆ := 0
 
 theorem E_Q_Δ : E_Q.Δ = -61440 := by
-  simp [E_Q, WeierstrassCurve.Δ]; norm_num
+  simp [E_Q, WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄,
+        WeierstrassCurve.b₆, WeierstrassCurve.b₈]; norm_num
 
 -- Point counts, local insolubility (real + mod 5 for φ; mod 64/9/25 for dual as previously verified),
 -- composition identity, constructive preimages, Vieta collinearity for α/α̂, and height bound

@@ -39,8 +39,8 @@ def E'_Q : WeierstrassCurve ℚ where
 theorem E_Q_discriminant : E_Q.Δ = -61440 := by
   simp [E_Q, Δ, b₂, b₄, b₆, b₈]; norm_num
 
-theorem T_on_E_Q : E_Q.Equation 2 0 := by
-  rw [equation_iff]; simp [E_Q]; norm_num
+theorem T_on_E_Q : E_Q.toAffine.Equation 2 0 := by
+  rw [Affine.equation_iff]; norm_num [E_Q, WeierstrassCurve.toAffine]
 
 -- Modular obstruction lemmas (closed)
 lemma zmod3_obstruction :
@@ -51,6 +51,7 @@ lemma zmod3_obstruction :
 lemma zmod64_obstruction :
     ∀ u v w : ZMod 64, (u.val % 2 ≠ 0 ∨ v.val % 2 ≠ 0) →
       w ^ 2 ≠ 3 * u ^ 4 - 14 * u ^ 2 * v ^ 2 - 5 * v ^ 4 := by
-  decide
+  -- `decide!` (Lean v4.14.0) evaluates the same `Decidable` instance in the kernel only.
+  decide!
 
 end EllipticCurveRankZero
