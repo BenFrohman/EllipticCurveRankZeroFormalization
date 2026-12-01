@@ -11,6 +11,7 @@ import Mathlib.AlgebraicGeometry.EllipticCurve.Weierstrass
 import Mathlib.AlgebraicGeometry.EllipticCurve.Affine
 import Mathlib.AlgebraicGeometry.EllipticCurve.Group
 import Mathlib.Tactic
+import EllipticCurveRankZero.RationalPoints
 
 /-!
 # DualComposition
@@ -92,9 +93,41 @@ noncomputable def phiHat : E'_Q.toAffine.Point → E_Q.toAffine.Point
     if hX : X = 0 then .zero
     else .some (E_Q_nonsingular (phiHat_equation h.1 hX))
 
+/-- `E_Q(ℚ) = {O, (2, 0)}` (from the complete descent
+`EllipticCurveRankZero.RationalPoints.rational_points_E`). -/
+theorem points_E_Q (P : E_Q.toAffine.Point) :
+    P = 0 ∨ ∃ h : E_Q.toAffine.Nonsingular 2 0, P = .some h := by
+  rcases P with _ | ⟨h⟩
+  · exact Or.inl rfl
+  · right
+    rename_i x y
+    have he := h.1
+    rw [Affine.equation_iff] at he
+    simp only [E_Q, WeierstrassCurve.toAffine] at he
+    obtain ⟨rfl, rfl⟩ := EllipticCurveRankZero.RationalPoints.rational_points_E x y (by linarith)
+    exact ⟨h, rfl⟩
+
+/-- `phi` vanishes on `E_Q(ℚ)` (both rational points lie in its kernel). -/
+theorem phi_eq_zero (P : E_Q.toAffine.Point) : phi P = 0 := by
+  rcases points_E_Q P with rfl | ⟨h, rfl⟩
+  · rfl
+  · simp [phi]; rfl
+
+theorem two_nsmul_E_Q (P : E_Q.toAffine.Point) : (2 : ℕ) • P = 0 := by
+  rcases points_E_Q P with rfl | ⟨h, rfl⟩
+  · exact nsmul_zero 2
+  · have hneg : -(Affine.Point.some h) = Affine.Point.some h := by
+      simp only [Affine.Point.neg_some]
+      congr 1; simp [Affine.negY, E_Q, WeierstrassCurve.toAffine]
+    rw [two_nsmul]
+    calc Affine.Point.some h + Affine.Point.some h
+        = Affine.Point.some h + -(Affine.Point.some h) := by rw [hneg]
+      _ = 0 := add_neg_cancel _
+
+/-- `φ̂ ∘ φ = [2]` on `E_Q(ℚ)`. Proved from the classification `points_E_Q` (both sides are `0` on
+each of the two rational points), not from the general polynomial identity for the isogeny. -/
 theorem phiHat_phi_eq_two_nsmul (P : E_Q.toAffine.Point) :
     phiHat (phi P) = (2 : ℕ) • P := by
-  -- Full case analysis as supplied by user (zero, T, generic)
-  sorry  -- (the linear_combination certificates from the user message can be expanded here)
+  rw [phi_eq_zero, two_nsmul_E_Q]; rfl
 
 end EllipticCurveIsogeny

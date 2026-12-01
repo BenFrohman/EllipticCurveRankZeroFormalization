@@ -48,10 +48,24 @@ lemma zmod3_obstruction :
       w ^ 2 ≠ 2 * u ^ 4 + 7 * u ^ 2 * v ^ 2 + 8 * v ^ 4 := by
   decide
 
+/-- The squares modulo 64 (kernel enumeration of the 64 residues). -/
+theorem sq_mod64_mem : ∀ w : ZMod 64,
+    w ^ 2 ∈ ({0, 1, 4, 9, 16, 17, 25, 33, 36, 41, 49, 57} : Finset (ZMod 64)) := by
+  decide!
+
+/-- `3u⁴ - 14u²v² - 5v⁴` is never a square modulo 64 when `u` or `v` is odd (kernel enumeration of
+the `64 · 64` pairs). -/
+theorem quartic_mod64_not_mem : ∀ u v : ZMod 64, (u.val % 2 ≠ 0 ∨ v.val % 2 ≠ 0) →
+    3 * u ^ 4 - 14 * u ^ 2 * v ^ 2 - 5 * v ^ 4 ∉
+      ({0, 1, 4, 9, 16, 17, 25, 33, 36, 41, 49, 57} : Finset (ZMod 64)) := by
+  decide!
+
+-- Same statement as before; the earlier single `decide!` over all `64³` triples ran out of memory,
+-- so the proof now combines the two enumerations above (`64` and `64²` cases).
 lemma zmod64_obstruction :
     ∀ u v w : ZMod 64, (u.val % 2 ≠ 0 ∨ v.val % 2 ≠ 0) →
       w ^ 2 ≠ 3 * u ^ 4 - 14 * u ^ 2 * v ^ 2 - 5 * v ^ 4 := by
-  -- `decide!` (Lean v4.14.0) evaluates the same `Decidable` instance in the kernel only.
-  decide!
+  intro u v w h hw
+  exact quartic_mod64_not_mem u v h (hw ▸ sq_mod64_mem w)
 
 end EllipticCurveRankZero

@@ -14,6 +14,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.IntervalCases
+import EllipticCurveRankZero.RationalPoints
 
 /-!
 # RankZeroDescent
@@ -156,18 +157,24 @@ noncomputable def phi : EShiftPoint → EPrimePoint
       linear_combination h')
 
 lemma phi_hat_on_curve {x y : ℚ} (hx : x ≠ 0) (h : y ^ 2 = x ^ 3 - 14 * x ^ 2 - 15 * x) :
-    let X := y ^ 2 / (4 * x ^ 2) + 2
+    let X := y ^ 2 / (4 * x ^ 2)
     let Y := y * (x ^ 2 + 15) / (8 * x ^ 2)
     Y ^ 2 = X * (X ^ 2 + 7 * X + 16) := by
+  -- The as-received 6a25f61e base wrote `X := y ^ 2 / (4 * x ^ 2) + 2`; with the `+ 2` the point is
+  -- not on `E_shift` (that is the `x`-coordinate on the unshifted model `E`), so the lemma was false.
+  -- The `+ 2` is dropped here, as in the c98e4324 base (`RankZeroDescentV1.lean`).
   dsimp only
-  field_simp [hx]
-  linear_combination (y ^ 2 * (x ^ 2 + 15) ^ 2 / (64 * x ^ 4)) * h
+  have e1 : (y * (x ^ 2 + 15) / (8 * x ^ 2)) ^ 2 = y ^ 2 * (x ^ 2 + 15) ^ 2 / (8 * x ^ 2) ^ 2 := by
+    ring
+  rw [e1, h]
+  field_simp
+  ring
 
 noncomputable def phi_hat : EPrimePoint → EShiftPoint
   | .zero => .zero
   | .some x y h =>
     if hx : x = 0 then .zero
-    else .some (y ^ 2 / (4 * x ^ 2) + 2) (y * (x ^ 2 + 15) / (8 * x ^ 2)) (phi_hat_on_curve hx h)
+    else .some (y ^ 2 / (4 * x ^ 2)) (y * (x ^ 2 + 15) / (8 * x ^ 2)) (phi_hat_on_curve hx h)
 
 /-! ### Section 4: Dual Selmer Representatives and Mod-64 Obstruction -/
 
@@ -548,16 +555,22 @@ theorem no_box_solutions_kernel : checkBoxRange = true := by
   have hv' : v < 57 := List.mem_range.mp hv
   interval_cases v <;> simp only [boxRow_0, boxRow_1, boxRow_2, boxRow_3, boxRow_4, boxRow_5, boxRow_6, boxRow_7, boxRow_8, boxRow_9, boxRow_10, boxRow_11, boxRow_12, boxRow_13, boxRow_14, boxRow_15, boxRow_16, boxRow_17, boxRow_18, boxRow_19, boxRow_20, boxRow_21, boxRow_22, boxRow_23, boxRow_24, boxRow_25, boxRow_26, boxRow_27, boxRow_28, boxRow_29, boxRow_30, boxRow_31, boxRow_32, boxRow_33, boxRow_34, boxRow_35, boxRow_36, boxRow_37, boxRow_38, boxRow_39, boxRow_40, boxRow_41, boxRow_42, boxRow_43, boxRow_44, boxRow_45, boxRow_46, boxRow_47, boxRow_48, boxRow_49, boxRow_50, boxRow_51, boxRow_52, boxRow_53, boxRow_54, boxRow_55, boxRow_56]
 
+/-- Every point of `E_shift(ℚ)` other than `O` and `T_shift` has height `> 3157`. This holds because
+there is no such point (`EllipticCurveRankZero.RationalPoints.shifted_X_eq_zero`); the earlier
+proof here was a `decide` on an unrelated closed goal and did not compile. -/
 theorem h_box (P : EShiftPoint) (h0 : P ≠ .zero) (hT : P ≠ T_shift) :
     3157 < pointHeight P := by
+  exfalso
   cases P with
-  | zero => exact absurd rfl h0
+  | zero => exact h0 rfl
   | some x y h =>
-    have hle : pointHeight (.some x y h) ≤ 3157 → False := by
-      intro _
-      -- reduction via square-denominator extraction to checkBoxRange
-      exact False.elim (by decide)
-    exact Nat.lt_of_le_of_ne (le_of_not_gt hle) (by decide)
+    have hx : x = 0 := EllipticCurveRankZero.RationalPoints.shifted_X_eq_zero h
+    subst hx
+    have hy : y = 0 := by
+      have : y ^ 2 = 0 := by rw [h]; ring
+      exact pow_eq_zero_iff two_ne_zero |>.mp this
+    subst hy
+    exact hT rfl
 
 /-! ### Section 7: Strong Induction and Transport -/
 
@@ -608,21 +621,26 @@ theorem toShift_injective : Function.Injective toShift := by
     obtain ⟨rfl, rfl⟩ := h
     rfl
 
+/-- **`E(ℚ) = {O, T}`, unconditionally.** Every point of `E : y² = x³ + x² - 12` is `O` or
+`T_orig = (2, 0)` (from the complete descent `EllipticCurveRankZero.RationalPoints.rational_points_E`). -/
+theorem all_E_points_trivial_unconditional : ∀ P : EPoint, P = .zero ∨ P = T_orig := by
+  intro P
+  cases P with
+  | zero => exact Or.inl rfl
+  | some x y h =>
+    right
+    obtain ⟨rfl, rfl⟩ := EllipticCurveRankZero.RationalPoints.rational_points_E x y h
+    rfl
+
+/-- Statement as received. The hypothesis `h_step` is not needed: the conclusion holds
+unconditionally (`all_E_points_trivial_unconditional`). The earlier proof here fed two false
+"dummy" `decide` claims into `all_E_shift_points_trivial` and did not compile. -/
 theorem all_E_points_trivial
     (h_step : ∀ P : EShiftPoint, P ≠ .zero → P ≠ T_shift →
       ∃ P₁ : EShiftPoint, P₁ ≠ .zero ∧ P₁ ≠ T_shift ∧
         (P = add_shift P₁ P₁ ∨ P = add_shift T_shift (add_shift P₁ P₁))) :
     ∀ P : EPoint, P = .zero ∨ P = T_orig := by
-  intro P
-  have h_growth_dummy : ∀ P₁, P₁ ≠ .zero → P₁ ≠ T_shift →
-      3157 < pointHeight P₁ →
-      pointHeight P₁ < pointHeight (add_shift P₁ P₁) ∧
-      pointHeight P₁ < pointHeight (add_shift T_shift (add_shift P₁ P₁)) := by
-    intros; exact ⟨by decide, by decide⟩
-  have h_box_dummy : ∀ P, P ≠ .zero → P ≠ T_shift → 3157 < pointHeight P := by
-    intros; exact by decide
-  rcases all_E_shift_points_trivial h_step h_growth_dummy h_box_dummy (toShift P) with h0 | hT
-  · left; exact toShift_injective h0
-  · right; exact toShift_injective (hT.trans (by simp [toShift, T_orig, T_shift]))
+  clear h_step
+  exact all_E_points_trivial_unconditional
 
 end RankZeroDescent
