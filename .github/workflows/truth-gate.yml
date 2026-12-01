@@ -1,0 +1,47 @@
+# Copyright (c) 2026 Benjamin Stanley Frohman
+# Released under Apache 2.0 license as described in the file LICENSE.
+#
+# Truth gate: the semantics lock (EllipticCurveRankZero/Semantics.lean) must match
+# truth-gate.lock.json and the paper statement file paper/main-theorem.tex, the locked
+# theorems must build, and #print axioms on them must show only propext, Classical.choice
+# and Quot.sound. See TRUTH_GATE.md.
+name: Truth gate
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  truth-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Static lock checks (statement hashes, verbatim quote, paper sha256, no alias, no rfl)
+        run: python3 scripts/verify_lock.py
+      - name: Install elan (toolchain from lean-toolchain)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Mathlib cache and lake build
+        run: |
+          set -o pipefail
+          mkdir -p truth-gate-out
+          lake exe cache get
+          lake build 2>&1 | tee truth-gate-out/build.log
+          if grep -n "declaration uses 'sorry'" truth-gate-out/build.log; then echo "FAIL: sorry in build log"; exit 1; fi
+      - name: '#print axioms on the locked theorems'
+        run: |
+          set -o pipefail
+          lake env lean scripts/TruthGateAxioms.lean 2>&1 | tee truth-gate-out/axioms.txt
+          python3 scripts/verify_lock.py --axioms truth-gate-out/axioms.txt | tee truth-gate-out/report.txt
+      - name: Upload truth gate report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: truth-gate-report
+          path: truth-gate-out/

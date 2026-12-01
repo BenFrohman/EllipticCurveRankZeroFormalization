@@ -9,21 +9,23 @@ import EllipticCurveRankZero.MordellWeil
 /-!
 # EllipticCurveRankZero.Semantics
 
-DRAFT semantics lock, NOT approved by the author. It records what the Lean development proves
-(`formal_claim`), an independent Lean transcription of the English claim (`paper_claim`), and a
-proof of `formal_claim ↔ paper_claim` by real reasoning (not `Iff.rfl`).
+Semantics lock. It records what the Lean development proves (`formal_claim`), an independent Lean
+transcription of the paper's main theorem (`paper_claim`), and a proof of
+`formal_claim ↔ paper_claim` by real reasoning (not `Iff.rfl`).
 
-Source of the English claim: `MasterFormalization.lean` at commit `08f9bf3`, lines 43-44
-(sha256 of that file: `202a178eaf43ef9395acdd4a4cc545753eed2987c9080c06bfa2c3322376f7a8`), verbatim:
+Source of the English claim: `paper/main-theorem.tex` (Theorem 1.1 of the paper
+`paper/frohman-ec-rank0.tex`, Section 1; DOI 10.5281/zenodo.24699236),
+sha256 `9ebb17b12f6b23c4e82013ea6fbc1f9943eaa53ada521d01d4eda8a58b148bb1`, verbatim:
 
-> After the Kummer images equal the Selmer sets and height descent classifies E(ℚ) = {O, T},
-> both rank and Sha[2] vanish.
+> Let $E/\mathbb{Q}$ be the elliptic curve $y^2 = x^3 + x^2 - 12$ and let $T = (2,0)$. Then $E(\mathbb{Q}) = \{\mathcal{O}, T\}$, and the Mordell--Weil rank of $E$ over $\mathbb{Q}$ is $0$.
 
-with `E : y² = x³ + x² - 12` and `T = (2, 0)` (same file and `EllipticCurveRankZeroFormalization.lean`).
+`paper_claim` transcribes exactly this sentence: every point of Mathlib's group of rational points
+of the Weierstrass curve `[a₁, a₂, a₃, a₄, a₆] = [0, 1, 0, 0, -12]` is `O` (`0`) or `(2, 0)`, and that
+group has rank `0` as a `ℤ`-module. Nothing about the Tate–Shafarevich group is stated: it is not
+defined in this repository, and the paper makes no claim about it.
 
-`paper_claim` transcribes ONLY the clauses "E(ℚ) = {O, T}" and "rank ... vanish[es]". The clause
-"Sha[2] vanish[es]" is NOT transcribed and NOT proved: the Tate–Shafarevich group is not defined in
-this repository. For the full sentence the Truth Gate therefore stays red.
+Approval and hashes: `truth-gate.lock.json`; checked by `scripts/verify_lock.py` in the Truth gate
+workflow.
 -/
 
 namespace EllipticCurveRankZero.Semantics
@@ -33,7 +35,7 @@ namespace EllipticCurveRankZero.Semantics
 def formal_claim : Prop :=
   ∀ x y : ℚ, y ^ 2 = x ^ 3 + x ^ 2 - 12 → x = 2 ∧ y = 0
 
-/-- Independent transcription of "E(ℚ) = {O, T}, and the rank vanishes" for
+/-- Independent transcription of Theorem 1.1 ("E(ℚ) = {O, T}, and the Mordell–Weil rank is 0") for
 `E : y² = x³ + x² - 12`, `T = (2, 0)`, in Mathlib's language: every point of the group of rational
 points of the Weierstrass curve `[a₁, a₂, a₃, a₄, a₆] = [0, 1, 0, 0, -12]` is `O` or `(2, 0)`, and
 that group has rank `0` as a `ℤ`-module. Written from the quote; does not mention `formal_claim`. -/

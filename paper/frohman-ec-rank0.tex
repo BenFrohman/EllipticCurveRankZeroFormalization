@@ -1,0 +1,300 @@
+% Copyright (c) 2026 Benjamin Stanley Frohman. Licensed under CC BY 4.0.
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[utf8]{inputenc}
+\usepackage[OT2,T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{listings}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\lstdefinelanguage{lean}{
+  morekeywords={theorem,def,noncomputable,namespace,end,by,fun,import,where},
+  sensitive=true, morecomment=[l]{--}, morecomment=[s]{/-}{-/}}
+\lstset{language=lean,basicstyle=\ttfamily\footnotesize,breaklines=true,columns=fullflexible,
+  keepspaces=true,frame=single,rulecolor=\color{gray!60},backgroundcolor=\color{gray!4},
+  literate={ℚ}{{$\mathbb{Q}$}}1 {ℤ}{{$\mathbb{Z}$}}1 {∀}{{$\forall$}}1 {∃}{{$\exists$}}1
+    {∧}{{$\wedge$}}1 {∨}{{$\vee$}}1 {→}{{$\to$}}1 {↔}{{$\leftrightarrow$}}1 {²}{{$^2$}}1
+    {³}{{$^3$}}1 {₁}{{$_1$}}1 {₂}{{$_2$}}1 {₃}{{$_3$}}1 {₄}{{$_4$}}1 {₆}{{$_6$}}1 {⟨}{{$\langle$}}1
+    {⟩}{{$\rangle$}}1 {·}{{$\cdot$}}1 {•}{{$\bullet$}}1}
+
+\input{certificate.tex}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\Sha}{\text{\fontencoding{OT2}\selectfont SH}}
+
+\title[The Mordell--Weil group of $y^2=x^3+x^2-12$]{The Mordell--Weil group of $y^2 = x^3 + x^2 - 12$ is $\Z/2\Z$: a kernel-checked $2$-isogeny descent in Lean~4}
+\author{Benjamin Stanley Frohman}
+\address{Independent Researcher, Texas, United States}
+\email{frohmanbenjamin@gmail.com}
+\urladdr{https://orcid.org/0009-0006-7068-3718}
+\date{1 December 2026 (Texas)}
+\subjclass[2020]{Primary 11G05; Secondary 11D25, 11Y50, 68V15}
+\keywords{elliptic curves, Mordell--Weil group, $2$-isogeny descent, quartic Diophantine equations, infinite descent, Lean~4, Mathlib, formal verification}
+
+\begin{document}
+\emergencystretch=3em
+
+\begin{abstract}
+We determine the group of rational points of the elliptic curve $E\colon y^2=x^3+x^2-12$ over $\Q$: it consists of the point at infinity and the $2$-torsion point $(2,0)$, so $E(\Q)\cong\Z/2\Z$ and $E$ has Mordell--Weil rank $0$. The same argument shows that the $2$-isogenous curve $E'\colon y^2=x^3-14x^2-15x$ satisfies $E'(\Q)=E'(\Q)[2]\cong(\Z/2\Z)^2$. The proof is a complete and elementary descent via a $2$-isogeny: the image of the first descent map is cut down by a sign argument and an obstruction modulo $3$, three of the four classes of the second descent are excluded by $2$-adic and positivity arguments, and the remaining class yields an infinite descent on primitive solutions of $u^4+7u^2k^2+16k^4=W^2$. Every step is formalized in Lean~4 with Mathlib, without \texttt{sorry}, \texttt{native\_decide} or axioms beyond \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}; the statement checked by the kernel is transcribed into Mathlib's group of points of a Weierstrass curve. The Tate--Shafarevich group is not formalized, and no statement about it is proved here; the value $\#\Sha(E/\Q)=1$ predicted by the Birch and Swinnerton-Dyer conjecture is reported only as a numerical computation.
+\end{abstract}
+
+\maketitle
+
+\noindent\textit{Copyright \copyright\ 2026 Benjamin Stanley Frohman. This paper is licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0). The accompanying Lean code is licensed under the Apache License 2.0. DOI: \href{https://doi.org/10.5281/zenodo.24699236}{10.5281/zenodo.24699236}.}
+
+\section{Introduction}\label{sec:intro}
+
+Let $E$ be the elliptic curve over $\Q$ given by the Weierstrass equation
+\begin{equation}\label{eq:E}
+E\colon\ y^2 = x^3 + x^2 - 12,
+\end{equation}
+with coefficients $[a_1,a_2,a_3,a_4,a_6]=[0,1,0,0,-12]$. Its discriminant is
+\[
+\Delta_E = -61440 = -2^{12}\cdot 3\cdot 5,
+\]
+and its $j$-invariant is $-1/15$. The cubic $x^3+x^2-12=(x-2)(x^2+3x+6)$ has exactly one rational root, so $T=(2,0)$ is the unique rational point of order $2$. The main result of this paper is the following.
+
+\input{main-theorem.tex}
+
+\begin{corollary}\label{cor:Z2}
+$E(\Q)\cong\Z/2\Z$. Moreover, the $2$-isogenous curve $E'\colon y^2=x^3-14x^2-15x$ satisfies $E'(\Q)=\{\cO',(0,0),(-1,0),(15,0)\}\cong(\Z/2\Z)^2$ and has rank $0$.
+\end{corollary}
+
+The interest of Theorem~\ref{thm:main} does not lie in its novelty as a fact about one curve: rank and torsion of curves of small conductor are tabulated, and standard software (for instance PARI/GP~\cite{PARI}) computes them in a fraction of a second. Its interest is that the whole determination of $E(\Q)$ is carried out by an argument that is \emph{elementary}---it uses only unique factorization in $\Z$, congruences modulo $3$, $8$ and $16$, positivity of quadratic forms, and Fermat's method of infinite descent---and that this argument has been checked, step by step, by the kernel of the Lean~4 proof assistant~\cite{Lean4} on top of the Mathlib library~\cite{Mathlib}. To our knowledge Mathlib does not currently contain the Mordell--Weil theorem, Selmer groups, or a general theory of descent; the argument below therefore avoids them and works directly with Diophantine equations. The final statement, however, is formulated in Mathlib's own language: the abelian group \texttt{E.toAffine.Point} of rational points of the Weierstrass curve and its rank as a $\Z$-module.
+
+\subsection*{What is and is not proved}
+Theorem~\ref{thm:main} and Corollary~\ref{cor:Z2} are proved in full in Sections~\ref{sec:reduction}--\ref{sec:proof} and formalized in Lean (Section~\ref{sec:lean}). Nothing about the Tate--Shafarevich group $\Sha(E/\Q)$ or about its $2$-part is defined or proved in the formalization, and we make no claim about it beyond the numerical remarks of Section~\ref{sec:numerics}, which are clearly labelled as computations and are not used anywhere. In particular, the descent proves that the rational points are as stated; it does not compute Selmer groups, and so it does not by itself show that $\Sha(E/\Q)[\phi]$ or $\Sha(E'/\Q)[\hat\phi]$ is trivial.
+
+\subsection*{Notation}
+For a nonzero rational number $X$ we write $X=a/b$ with $a\in\Z$, $b\in\Z_{>0}$ and $\gcd(a,b)=1$. All quartic equations below are in nonnegative integers. A solution $(u,k,W)$ of an equation in $u,k$ is \emph{primitive} if $\gcd(u,k)=1$.
+
+\section{The curve, a shifted model, and the $2$-isogeny}\label{sec:setup}
+
+The substitution $X=x-2$, $Y=y$ moves $T$ to the origin:
+\begin{equation}\label{eq:Eshift}
+E\colon\ Y^2 = X(X^2+7X+16),
+\end{equation}
+since $(X+2)^3+(X+2)^2-12=X^3+7X^2+16X$. For a curve $Y^2=X(X^2+aX+b)$ the quotient by $\langle(0,0)\rangle$ is $Y^2=X(X^2-2aX+a^2-4b)$ (see~\cite[Prop.~X.4.9]{Silverman}); here $a=7$, $b=16$ and
+\begin{equation}\label{eq:Eprime}
+E'\colon\ Y^2 = X(X^2-14X-15) = X(X+1)(X-15),
+\end{equation}
+with $\Delta_{E'}=921600=2^{12}\cdot3^2\cdot5^2$. The isogenies are
+\[
+\phi(X,Y)=\Bigl(\frac{Y^2}{X^2},\ \frac{Y(16-X^2)}{X^2}\Bigr),\qquad
+\hat\phi(X,Y)=\Bigl(\frac{Y^2}{4X^2},\ \frac{Y(-15-X^2)}{8X^2}\Bigr),
+\]
+and $\hat\phi\circ\phi=[2]$. We shall use only one concrete consequence of the dual isogeny: if $(X,Y)\in E'(\Q)$ with $X\neq0$, then $\hat\phi(X,Y)$ is a rational point of~\eqref{eq:Eshift}; this is a direct polynomial identity (Lemma~\ref{lem:dualmap}).
+
+The classical $2$-isogeny descent \cite[\S X.4]{Silverman}, \cite[Ch.~III]{SilvermanTate} would proceed by computing the images of the connecting maps
+$E'(\Q)\to\Q^\times/\Q^{\times2}$, $(X,Y)\mapsto X$, and $E(\Q)\to\Q^\times/\Q^{\times2}$, $(X,Y)\mapsto X$, inside the Selmer groups, which are subgroups of the groups generated by $-1$ and the primes dividing $16$ and $-15$. We follow the same route but phrase every step as a statement about integer solutions of explicit equations, which is what the formalization checks.
+
+\section{Reduction to a quartic}\label{sec:reduction}
+
+\begin{lemma}\label{lem:Xpos}
+Let $(X,Y)\in\Q^2$ satisfy~\eqref{eq:Eshift} with $X\neq0$. Then $X>0$, and writing $X=a/b$ in lowest terms, $b=k^2$ for a positive integer $k$ with $\gcd(a,k)=1$ and $a(a^2+7ak^2+16k^4)=c^2$ for some $c\in\Z_{\ge0}$.
+\end{lemma}
+
+\begin{proof}
+Since $X^2+7X+16=(X+\tfrac72)^2+\tfrac{15}{4}>0$, the sign of $X$ is the sign of $Y^2$, so $X>0$. Write $Y=c/f$ in lowest terms. Clearing denominators in~\eqref{eq:Eshift} gives $c^2b^3=f^2\,a(a^2+7ab+16b^2)$. The factor $b^3$ is coprime to $a(a^2+7ab+16b^2)$ and $c^2$ is coprime to $f^2$, so $f^2=b^3$ and $c^2=a(a^2+7ab+16b^2)$. From $b^3=f^2$ it follows that $b$ is a square, $b=k^2$.
+\end{proof}
+
+\begin{proposition}[The first descent]\label{prop:classify}
+In the situation of Lemma~\ref{lem:Xpos}, $a=u^2$ is a perfect square, and
+\begin{equation}\label{eq:Q}
+u^4+7u^2k^2+16k^4=W^2
+\end{equation}
+for some $W\in\Z_{\ge0}$, with $u>0$, $k>0$ and $\gcd(u,k)=1$.
+\end{proposition}
+
+\begin{proof}
+Since $\gcd(a,k)=1$, we have $\gcd(a,\,a^2+7ak^2+16k^4)=\gcd(a,16k^4)=\gcd(a,16)$. We distinguish the $2$-adic valuation of $a$; in each case the two factors below are coprime, and a product of two coprime positive integers that is a square has both factors squares.
+\begin{itemize}
+\item $a$ odd: $a$ and $a^2+7ak^2+16k^4$ are coprime with square product, so $a=u^2$ and $u^4+7u^2k^2+16k^4=W^2$.
+\item $a=2a_1$, $a_1$ odd (so $k$ is odd): $c^2=4\,a_1(2a_1^2+7a_1k^2+8k^4)$, whence $a_1=m^2$ and $2m^4+7m^2k^2+8k^4=w^2$ with $\gcd(m,k)=1$, impossible by Lemma~\ref{lem:class2}.
+\item $a=4a_2$, $a_2$ odd: $c^2=16\,a_2(4a_2^2+7a_2k^2+4k^4)$, whence $a_2=m^2$, $4m^4+7m^2k^2+4k^4=w^2$, and $u=2m$, $W=2w$ satisfy~\eqref{eq:Q}.
+\item $a=8a_3$, $a_3$ odd (so $k$ is odd): $c^2=64\,a_3(8a_3^2+7a_3k^2+2k^4)$, whence $a_3=m^2$ and $2k^4+7k^2m^2+8m^4=w^2$ with $\gcd(k,m)=1$, impossible by Lemma~\ref{lem:class2}.
+\item $a=16a_4$: $c^2=256\,a_4(16a_4^2+7a_4k^2+k^4)$, whence $a_4=m^2$, $16m^4+7m^2k^2+k^4=w^2$, and $u=4m$, $W=4w$ satisfy~\eqref{eq:Q}.
+\end{itemize}
+In the language of descent, the classes $2$ and $8$ of the first descent map are excluded modulo $3$, and the negative classes are excluded because $a>0$ (Lemma~\ref{lem:Xpos}). Finally $u>0$ since $a>0$, and $\gcd(u,k)=1$ since $\gcd(a,k)=1$.
+\end{proof}
+
+\begin{lemma}[Class $2$]\label{lem:class2}
+The equation $2m^4+7m^2n^2+8n^4=w^2$ has no solution with $\gcd(m,n)=1$.
+\end{lemma}
+\begin{proof}
+Modulo $3$ the equation reads $2\bar m^4+\bar m^2\bar n^2+2\bar n^4=\bar w^2$. Fourth powers in $\mathbb{F}_3$ are $0$ or $1$; checking the nine pairs $(\bar m,\bar n)$ shows that the left side is a non-square ($2$) unless $\bar m=\bar n=0$. Hence $3\mid m$ and $3\mid n$.
+\end{proof}
+
+\begin{lemma}[A negative-definite class]\label{lem:negclass}
+If $s^2+2m^4+8n^4=7m^2n^2$ with $n>0$, there is a contradiction.
+\end{lemma}
+\begin{proof}
+Multiplying by $8$, $8s^2+(4m^2-7n^2)^2+15n^4=0$, which is impossible for $n>0$.
+\end{proof}
+
+\section{The quartic $u^4+7u^2k^2+16k^4=W^2$}\label{sec:quartic}
+
+Theorem~\ref{thm:main} is thereby reduced to showing that~\eqref{eq:Q} has no primitive solution with $u>0$, $k>0$. The substitution $(u,k)\mapsto(4k,u)$ multiplies the left side of~\eqref{eq:Q} by $16$, since $(4k)^4+7(4k)^2u^2+16u^4=16(u^4+7u^2k^2+16k^4)$; so, if $k$ is even (whence $u$ is odd), $(4k,u,4W)$ is a primitive solution with odd second coordinate $u$. We may therefore assume $k$ odd.
+
+\begin{lemma}[Second descent: splitting]\label{lem:split}
+Let $(u,k,W)$ be a primitive solution of~\eqref{eq:Q} with $k$ odd. Then there are $a,b,r,s\in\Z_{>0}$ with $ab=15$, $rs=k$, $\gcd(r,s)=1$ and
+\begin{equation}\label{eq:cover}
+b\,s^4 = a\,r^4 + 14r^2s^2 + 4u^2 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Put $S=2u^2+7k^2$. Then $4W^2=S^2+15k^4$, so $(2W-S)(2W+S)=15k^4$. A common prime divisor of $2W-S$ and $2W+S$ divides $4W$ and $2S$, hence (as $k$ is odd and $\gcd(u,k)=1$) it would divide both $15k^4$ and $u$ or $k$; a short case analysis on $p\in\{2,3,5\}$ and $p\mid k$ shows the two factors are coprime. Splitting a product of coprime positive integers equal to $15k^4$ gives $2W-S=a r^4$, $2W+S=b s^4$ with $ab=15$, $rs=k$, $\gcd(r,s)=1$. Subtracting, $bs^4-ar^4=2S=4u^2+14r^2s^2$.
+\end{proof}
+
+Equation~\eqref{eq:cover} is a $2$-covering of $E'$; the four classes $b\in\{1,3,5,15\}$ correspond to the square classes $\{1,3,5,15\}$ of the image of the dual descent map. Since $r$ and $s$ divide the odd number $k$, both are odd.
+
+\begin{lemma}[Classes $3$ and $5$: $2$-adic obstructions]\label{lem:b35}
+With $r,s$ odd, the equations $3s^4=5r^4+14r^2s^2+4u^2$ and $5s^4=3r^4+14r^2s^2+4u^2$ have no integer solutions.
+\end{lemma}
+\begin{proof}
+Write $s^2=8\sigma+1$ and $r^2=8\rho+1$. Substituting, the first equation gives $u^2=16(3\sigma^2-5\rho^2-14\sigma\rho-\sigma-3\rho)-4$, i.e.\ $u^2\equiv12\pmod{16}$, while squares modulo $16$ lie in $\{0,1,4,9\}$. The second gives $u^2=8(10\sigma^2-6\rho^2-28\sigma\rho-\sigma-5\rho)-3$, i.e.\ $u^2\equiv5\pmod 8$, while squares modulo $8$ lie in $\{0,1,4\}$.
+\end{proof}
+
+\begin{lemma}[Class $1$]\label{lem:b1}
+With $r,s$ odd and coprime, $s^4=15r^4+14r^2s^2+4u^2$ has no integer solution.
+\end{lemma}
+\begin{proof}
+Completing the square, $(s^2-7r^2)^2=64r^4+4u^2$. Put $H=|s^2-7r^2|/2$, which is an odd integer by the congruences $s^2\equiv r^2\equiv1\pmod 8$. Then $H^2=16r^4+u^2$, $u$ is odd, and writing $H=u+2\alpha$ we get $\alpha(u+\alpha)=4r^4$. Unique factorization in $\Z$, applied to this product of (essentially) coprime factors, writes $\alpha$ and $u+\alpha$ in terms of fourth powers and squares of coprime integers $m,n$, and the relation $s^2=2H+7r^2$ or $s^2+2H=7r^2$ (according to the sign of $s^2-7r^2$) becomes either $2m^4+7m^2n^2+8n^4=w^2$ with $\gcd(m,n)=1$, excluded by Lemma~\ref{lem:class2}, or $s^2+2m^4+8n^4=7m^2n^2$ with $n>0$, excluded by Lemma~\ref{lem:negclass}.
+\end{proof}
+
+\begin{lemma}[Class $15$: descent]\label{lem:b15}
+Let $r,s$ be odd and coprime and $u>0$ with $15s^4=r^4+14r^2s^2+4u^2$. Then there is a primitive solution $(m,n,W')$ of~\eqref{eq:Q} with $m$ odd, $n>0$, $2m^2\le s+r$ and $8n^2\le s+r$.
+\end{lemma}
+\begin{proof}
+First $r<s$, since otherwise the right side exceeds $15s^4$. Rewriting, $64s^4-(r^2+7s^2)^2=4u^2$, that is
+\[
+(s^2-r^2)(r^2+15s^2)=4u^2.
+\]
+Write $\{s-r,\ s+r\}=\{2\alpha,2\gamma\}$, so that $\gcd(\alpha,\gamma)=1$, exactly one of $\alpha,\gamma$ is even, and $s=\alpha+\gamma$, $\pm r=\gamma-\alpha$. Then $s^2-r^2=4\alpha\gamma$ and $r^2+15s^2=4(4\alpha^2+7\alpha\gamma+4\gamma^2)$, so
+\[
+u^2=4\alpha\gamma\,(4\alpha^2+7\alpha\gamma+4\gamma^2).
+\]
+By symmetry suppose $\alpha$ odd and $\gamma=2\gamma'$ even. If $\gamma'$ is odd, cancelling squares gives $u_1^2=\alpha\gamma'(2\alpha^2+7\alpha\gamma'+8\gamma'^2)$ with pairwise coprime factors, so $\alpha=m^2$, $\gamma'=n^2$ and $2m^4+7m^2n^2+8n^4$ is a square, contradicting Lemma~\ref{lem:class2}. If $\gamma'=2\gamma''$ is even, cancelling squares gives $u_2^2=\alpha\gamma''(\alpha^2+7\alpha\gamma''+16\gamma''^2)$ with pairwise coprime factors, so $\alpha=m^2$, $\gamma''=n^2$ and $m^4+7m^2n^2+16n^4=W'^2$, with $\gcd(m,n)=1$, $m$ odd, and $n>0$ because $u>0$. Finally $2m^2=2\alpha\le s+r$ and $8n^2=2\gamma\le s+r$.
+\end{proof}
+
+\begin{theorem}[Infinite descent]\label{thm:descent}
+Equation~\eqref{eq:Q} has no solution with $u>0$, $k>0$ and $\gcd(u,k)=1$.
+\end{theorem}
+\begin{proof}
+By the remark at the beginning of this section it suffices to treat $k$ odd, and we argue by strong induction on $k$. Given such a solution, Lemma~\ref{lem:split} produces $(a,b,r,s)$ with $ab=15$ and $rs=k$. The cases $b=3,5$ are impossible by Lemma~\ref{lem:b35} and $b=1$ by Lemma~\ref{lem:b1}. In the case $b=15$, $a=1$, Lemma~\ref{lem:b15} gives a primitive solution $(m,n,W')$ with $m$ odd and $n>0$. If $n$ is odd, $(m,n,W')$ has odd second coordinate $n$; if $n$ is even, the substitution $(m,n)\mapsto(4n,m)$ gives a primitive solution with odd second coordinate $m$. In both cases the bounds $2m^2\le s+r$, $8n^2\le s+r$ and $s+r\le 2rs=2k$, with $r<s$, force the new odd coordinate to be strictly smaller than $k$, contradicting the induction hypothesis.
+\end{proof}
+
+\section{Proof of the main results}\label{sec:proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $(x,y)\in E(\Q)$ be an affine point and put $X=x-2$. If $X\neq0$, Lemma~\ref{lem:Xpos} and Proposition~\ref{prop:classify} give a primitive solution of~\eqref{eq:Q} with $u,k>0$, which does not exist by Theorem~\ref{thm:descent}. Hence $x=2$ and then $y^2=0$. So $E(\Q)=\{\cO,T\}$. Since $-T=(2,-0)=T$, we have $2T=\cO$, so every element of $E(\Q)$ is torsion and $\operatorname{rank}_\Z E(\Q)=\dim_\Q E(\Q)\otimes_\Z\Q=0$.
+\end{proof}
+
+\begin{lemma}\label{lem:dualmap}
+If $(X,Y)\in\Q^2$ satisfies~\eqref{eq:Eprime} and $X\neq0$, then $(X_1,Y_1)=\bigl(Y^2/(4X^2),\ Y(-15-X^2)/(8X^2)\bigr)$ satisfies $Y_1^2=X_1(X_1^2+7X_1+16)$.
+\end{lemma}
+\begin{proof}
+A direct computation in $\Q(X,Y)$ modulo~\eqref{eq:Eprime}.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:Z2}]
+$E(\Q)$ has exactly two elements, hence is cyclic of order~$2$. Let $(X,Y)\in E'(\Q)$ be affine. If $X\neq0$, the proof of Theorem~\ref{thm:main} applied to the point of Lemma~\ref{lem:dualmap} gives $Y^2/(4X^2)=0$, so $Y=0$; if $X=0$ then $Y=0$ directly. Thus every affine point is a root of $X(X+1)(X-15)$, i.e.\ one of $(0,0),(-1,0),(15,0)$, each of order~$2$. So $E'(\Q)=E'(\Q)[2]\cong(\Z/2\Z)^2$ and the rank is $0$.
+\end{proof}
+
+\begin{remark}
+The proof never uses that $\phi$ or $\hat\phi$ is a group homomorphism, nor the weak Mordell--Weil theorem: finite generation of $E(\Q)$ is a consequence of the classification, not an input. In the accompanying repository, the additivity of $\phi$ (module \texttt{PhiHom.lean}) is proved only on $E(\Q)$, as a consequence of the classification; it is not used in the proof of Theorem~\ref{thm:main}.
+\end{remark}
+
+\section{The Lean formalization}\label{sec:lean}
+
+\subsection{Repository and certified commit}
+The formalization is in the public repository \url{https://github.com/BenFrohman/EllipticCurveRankZeroFormalization}, built with Lean \texttt{leanprover/lean4:v4.14.0} and Mathlib \texttt{v4.14.0} (pinned in \texttt{lake-manifest.json}). One command rebuilds it from a clone:
+\begin{center}\texttt{lake exe cache get \&\& lake build}\end{center}
+Certificate status: \CertStatus.
+\begin{itemize}
+\item Certified commit: \texttt{\CertCommit}.
+\item Official GitHub Actions runs on that commit: Kernel certificate \CertRunKernel; Lake build \CertRunBuild; Lean header \CertRunHeader; Truth gate \CertRunTruth.
+\item \texttt{\#print axioms} (Lean's \texttt{collectAxioms}) on every theorem of the library (\CertTheorems\ theorems in \CertModules\ modules): only \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}. Every module was replayed through Lean's external kernel checker. No \texttt{sorry}, \texttt{admit}, \texttt{native\_decide} or \texttt{axiom} occurs in any tracked Lean file or in the build log.
+\end{itemize}
+Only the official CI artifacts count as a certificate; they are attached to the Zenodo record together with the full build log and a source archive of the certified commit.
+
+\subsection{Map from the paper to the code}
+\begin{center}\small
+\begin{tabular}{>{\raggedright}p{0.32\textwidth}>{\raggedright\arraybackslash}p{0.6\textwidth}}
+Paper & Lean declaration (module) \\\hline
+Lemma~\ref{lem:Xpos} & \texttt{shifted\_X\_eq\_zero} (first half), \texttt{sq\_of\_cube\_eq\_sq} (\texttt{RationalPoints})\\
+Proposition~\ref{prop:classify} & \texttt{classify} (\texttt{RationalPoints})\\
+Lemma~\ref{lem:class2} & \texttt{mod3\_table}, \texttt{no\_class\_two}\\
+Lemma~\ref{lem:negclass} & \texttt{no\_neg\_class}\\
+Lemma~\ref{lem:split} & \texttt{split15}, \texttt{step\_split}\\
+Lemma~\ref{lem:b35} & \texttt{no\_b3}, \texttt{no\_b5}\\
+Lemma~\ref{lem:b1} & \texttt{core\_b1}, \texttt{no\_b1}\\
+Lemma~\ref{lem:b15} & \texttt{core\_b15}, \texttt{case\_b15}\\
+Theorem~\ref{thm:descent} & \texttt{no\_solution\_odd}, \texttt{no\_solution}\\
+Theorem~\ref{thm:main} (affine form) & \texttt{rational\_points\_E}\\
+Theorem~\ref{thm:main} (group form) & \texttt{MasterFormalization.rank\_zero\_and\_rational\_points}\\
+Corollary~\ref{cor:Z2} & \texttt{card\_points}, \texttt{rational\_points\_E'}, \texttt{points\_E'}, \texttt{rank\_E'\_eq\_zero} (\texttt{MordellWeil})\\
+\end{tabular}
+\end{center}
+All finite checks are \texttt{decide} over $\Z/3\Z$, $\Z/8\Z$ and $\Z/16\Z$.
+
+\subsection{The master statement}
+The theorem checked by the kernel, verbatim from \texttt{MasterFormalization.lean}, where \texttt{E\_Q} is the Weierstrass curve with $[a_1,a_2,a_3,a_4,a_6]=[0,1,0,0,-12]$ over $\Q$ and \texttt{E\_Q.toAffine.Point} is Mathlib's abelian group of its rational points:
+\begin{lstlisting}
+theorem rank_zero_and_rational_points :
+    (∀ P : E_Q.toAffine.Point, P = 0 ∨ ∃ h : E_Q.toAffine.Nonsingular 2 0, P = .some h) ∧
+      Nat.card E_Q.toAffine.Point = 2 ∧ Module.rank ℤ E_Q.toAffine.Point = 0
+\end{lstlisting}
+
+\subsection{Semantics lock}
+To guard against a formal statement that silently differs from the English one, the module \texttt{EllipticCurveRankZero/Semantics.lean} contains (i) \texttt{formal\_claim}, the statement the descent proves (every rational solution of $y^2=x^3+x^2-12$ is $(2,0)$); (ii) \texttt{paper\_claim}, an independent Lean transcription of Theorem~\ref{thm:main}, written from the text of \texttt{paper/main-theorem.tex} (whose sha256 is recorded in the module) and not referring to \texttt{formal\_claim}; and (iii) a proof of \texttt{formal\_claim} $\leftrightarrow$ \texttt{paper\_claim} by genuine reasoning, not by \texttt{Iff.rfl}. The transcription reads:
+\begin{lstlisting}
+def paper_claim : Prop :=
+  (∀ P : (({ a₁ := 0, a₂ := 1, a₃ := 0, a₄ := 0, a₆ := -12 } : WeierstrassCurve ℚ).toAffine).Point,
+      P = 0 ∨ ∃ h : (...).Nonsingular 2 0, P = .some h) ∧
+    Module.rank ℤ (({ a₁ := 0, a₂ := 1, a₃ := 0, a₄ := 0, a₆ := -12 } : WeierstrassCurve ℚ).toAffine).Point = 0
+\end{lstlisting}
+The faithfulness of a transcription is a human judgement that a kernel cannot certify; the reader is invited to compare it with Theorem~\ref{thm:main}.
+
+\subsection{Limitations}
+\begin{itemize}
+\item The Tate--Shafarevich group, Selmer groups and the weak Mordell--Weil theorem are not formalized.
+\item Facts quoted in Section~\ref{sec:setup} for orientation (the conductor, the general Vélu formula, $\hat\phi\circ\phi=[2]$) are not part of the checked proof of Theorem~\ref{thm:main}; only the polynomial identity of Lemma~\ref{lem:dualmap} is used, and it is checked.
+\item The additivity of $\phi$ in \texttt{PhiHom.lean} is proved only on $E(\Q)$.
+\item Older modules of the repository (\texttt{RankZeroDescentV1.lean}, \texttt{LatestFormalization.lean}, \texttt{CompleteDescent.lean}) record earlier stages of the project; they build without \texttt{sorry} but are not needed for the results above.
+\end{itemize}
+
+\section{Numerical remarks (not formalized)}\label{sec:numerics}
+The following values were computed with PARI/GP~\cite{PARI} (\texttt{ellglobalred}, \texttt{elltors}, \texttt{ellrank}, \texttt{ellanalyticrank}, \texttt{lfun}, \texttt{ellbsd}). They are numerical computations, are not part of the formalization, and are not used in any proof above.
+\begin{itemize}
+\item The model~\eqref{eq:E} is minimal, of conductor $N_E=240=2^4\cdot3\cdot5$, with Tamagawa product $4$; $E'$ also has conductor $240$.
+\item \texttt{ellrank} and \texttt{ellanalyticrank} both return rank $0$, consistent with Theorem~\ref{thm:main}, and $L(E,1)\approx1.59624222213$.
+\item The quotient $L(E,1)\cdot\#E(\Q)_{\mathrm{tors}}^2/(\Omega_E\cdot\prod_p c_p)$ evaluates numerically to $1.00000000000$. Under the Birch and Swinnerton-Dyer conjecture this is the order of $\Sha(E/\Q)$. If $L(E,1)\neq0$, which the numerical value strongly indicates but which we have not certified, the theorems of Gross--Zagier and Kolyvagin~\cite{Kolyvagin} imply that $\Sha(E/\Q)$ is finite. None of this is claimed as proved here.
+\end{itemize}
+
+\section*{Data and code availability}
+Paper, LaTeX source, official CI certificate artifacts, full build logs, a source archive of the certified commit, NOTICE and SHA256SUMS: Zenodo, \href{https://doi.org/10.5281/zenodo.24699236}{10.5281/zenodo.24699236}. Code: \url{https://github.com/BenFrohman/EllipticCurveRankZeroFormalization}. A related earlier record on the same curve (point counts over $\mathbb{F}_7$ and $\mathbb{F}_{13}$ and the torsion subgroup): \href{https://doi.org/10.5281/zenodo.24612038}{10.5281/zenodo.24612038}.
+
+\begin{thebibliography}{9}
+\bibitem{Kolyvagin} V.~A.~Kolyvagin, \emph{Finiteness of $E(\mathbb{Q})$ and $\Sha(E,\mathbb{Q})$ for a subclass of Weil curves}, Izv. Akad. Nauk SSSR Ser. Mat. \textbf{52} (1988), 522--540.
+\bibitem{Lean4} L.~de~Moura and S.~Ullrich, \emph{The Lean~4 theorem prover and programming language}, in: Automated Deduction -- CADE~28, Lecture Notes in Comput. Sci. \textbf{12699}, Springer, 2021, 625--635.
+\bibitem{Mathlib} The mathlib Community, \emph{The Lean mathematical library}, in: Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020), 367--381.
+\bibitem{PARI} The PARI~Group, \emph{PARI/GP}, Univ. Bordeaux, \url{https://pari.math.u-bordeaux.fr/}.
+\bibitem{Silverman} J.~H.~Silverman, \emph{The Arithmetic of Elliptic Curves}, 2nd ed., Graduate Texts in Mathematics \textbf{106}, Springer, 2009.
+\bibitem{SilvermanTate} J.~H.~Silverman and J.~T.~Tate, \emph{Rational Points on Elliptic Curves}, 2nd ed., Undergraduate Texts in Mathematics, Springer, 2015.
+\end{thebibliography}
+
+\end{document}
