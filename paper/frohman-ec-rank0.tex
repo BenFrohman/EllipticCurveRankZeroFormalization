@@ -226,7 +226,7 @@ The formalization is in the public repository \url{https://github.com/BenFrohman
 Certificate status: \CertStatus.
 \begin{itemize}
 \item Certified commit: \texttt{\CertCommit}.
-\item Official GitHub Actions runs on that commit: Kernel certificate \CertRunKernel; Lake build \CertRunBuild; Lean header \CertRunHeader; Truth gate \CertRunTruth.
+\item Official GitHub Actions runs on that commit: Kernel certificate \CertRunKernel; Lake build \CertRunBuild; Lean header \CertRunHeader; Truth gate \CertRunTruth; Lake manifest \CertRunManifest. \CertPRNote
 \item \texttt{\#print axioms} (Lean's \texttt{collectAxioms}) on every theorem of the library (\CertTheorems\ theorems in \CertModules\ modules): only \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}. Every module was replayed through Lean's external kernel checker. No \texttt{sorry}, \texttt{admit}, \texttt{native\_decide} or \texttt{axiom} occurs in any tracked Lean file or in the build log.
 \end{itemize}
 Only the official CI artifacts count as a certificate; they are attached to the Zenodo record together with the full build log and a source archive of the certified commit.
