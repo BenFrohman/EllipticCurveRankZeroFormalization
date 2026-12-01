@@ -14,4 +14,4 @@ rev = "v4.14.0"
 
 [[lean_lib]]
 name = "EllipticCurveRankZeroFormalization"
-roots = ["EllipticCurveRankZeroFormalization", "RankZeroDescent", "RankZeroDescentV1", "EllipticCurveRankZero.Bezout", "CompleteDescent", "DualComposition", "LatestFormalization", "MasterFormalization", "PhiHom"]
+roots = ["EllipticCurveRankZeroFormalization", "RankZeroDescent", "RankZeroDescentV1", "EllipticCurveRankZero.Bezout", "CompleteDescent", "DualComposition", "LatestFormalization", "MasterFormalization", "PhiHom", "EllipticCurveRankZero.RationalPoints", "EllipticCurveRankZero.MordellWeil"]
