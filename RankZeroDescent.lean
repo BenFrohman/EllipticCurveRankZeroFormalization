@@ -150,7 +150,10 @@ noncomputable def phi : EShiftPoint → EPrimePoint
   | .zero => .zero
   | .some x y h =>
     if hx : x = 0 then .zero
-    else .some (y ^ 2 / x ^ 2) (y * (x ^ 2 - 16) / x ^ 2) (phi_on_curve hx h)
+    else .some (y ^ 2 / x ^ 2) (y * (x ^ 2 - 16) / x ^ 2) (by
+      have h' := phi_on_curve hx h
+      dsimp only at h'
+      linear_combination h')
 
 lemma phi_hat_on_curve {x y : ℚ} (hx : x ≠ 0) (h : y ^ 2 = x ^ 3 - 14 * x ^ 2 - 15 * x) :
     let X := y ^ 2 / (4 * x ^ 2) + 2
@@ -568,15 +571,17 @@ theorem all_E_shift_points_trivial
       pointHeight P₁ < pointHeight (add_shift T_shift (add_shift P₁ P₁)))
     (h_box : ∀ P, P ≠ .zero → P ≠ T_shift → 3157 < pointHeight P) :
     ∀ P, P = .zero ∨ P = T_shift := by
-  intro P
-  induction hH : pointHeight P using Nat.strongRecOn generalizing P with
-  | ind n ih =>
+  suffices H : ∀ n, ∀ P, pointHeight P = n → P = .zero ∨ P = T_shift from
+    fun P => H _ P rfl
+  intro n
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    intro P hH
     by_cases h0 : P = .zero
     · exact Or.inl h0
     by_cases hT : P = T_shift
     · exact Or.inr hT
     exfalso
-    have h_gt : 3157 < pointHeight P := h_box P h0 hT
     obtain ⟨P₁, hP₁0, hP₁T, h_eq⟩ := h_step P h0 hT
     have h₁_gt : 3157 < pointHeight P₁ := h_box P₁ hP₁0 hP₁T
     obtain ⟨hg1, hg2⟩ := h_growth P₁ hP₁0 hP₁T h₁_gt
