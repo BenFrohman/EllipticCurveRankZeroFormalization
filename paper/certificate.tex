@@ -1,10 +1,12 @@
-% Certificate data, filled in after the official CI runs (see Section 6).
-\newcommand{\CertStatus}{pending: this source predates the official CI run that certifies it; the certified commit and run identifiers are recorded in the Zenodo record \href{https://doi.org/10.5281/zenodo.24699236}{10.5281/zenodo.24699236}}
-\newcommand{\CertCommit}{(pending)}
-\newcommand{\CertCommitShort}{(pending)}
-\newcommand{\CertRunKernel}{(pending)}
-\newcommand{\CertRunBuild}{(pending)}
-\newcommand{\CertRunHeader}{(pending)}
-\newcommand{\CertRunTruth}{(pending)}
-\newcommand{\CertTheorems}{(pending)}
-\newcommand{\CertModules}{(pending)}
+% Certificate data from the official GitHub Actions runs on the certified commit (see Section 6).
+\newcommand{\CertStatus}{all official CI workflows green on the certified commit (merge of pull request \#2 into \texttt{main}); the Lean sources are unchanged in every later commit that only edits \texttt{paper/}}
+\newcommand{\CertCommit}{c761b4acf9cbfdd9977632a704feb94a8966de87}
+\newcommand{\CertCommitShort}{c761b4a}
+\newcommand{\CertRunKernel}{\href{https://github.com/BenFrohman/EllipticCurveRankZeroFormalization/actions/runs/46630212185}{46630212185}}
+\newcommand{\CertRunBuild}{\href{https://github.com/BenFrohman/EllipticCurveRankZeroFormalization/actions/runs/46630211946}{46630211946}}
+\newcommand{\CertRunHeader}{\href{https://github.com/BenFrohman/EllipticCurveRankZeroFormalization/actions/runs/46630211997}{46630211997}}
+\newcommand{\CertRunTruth}{\href{https://github.com/BenFrohman/EllipticCurveRankZeroFormalization/actions/runs/46630211958}{46630211958}}
+\newcommand{\CertTheorems}{265}
+\newcommand{\CertModules}{12}
+\newcommand{\CertRunManifest}{\href{https://github.com/BenFrohman/EllipticCurveRankZeroFormalization/actions/runs/46630212043}{46630212043}}
+\newcommand{\CertPRNote}{The same source tree (identical git tree \texttt{e96cb89}) was also certified at the pull-request head \texttt{14bd791} by runs \href{https://github.com/BenFrohman/EllipticCurveRankZeroFormalization/actions/runs/46628770734}{46628770734} (kernel certificate) and \href{https://github.com/BenFrohman/EllipticCurveRankZeroFormalization/actions/runs/46628770708}{46628770708} (truth gate).}
