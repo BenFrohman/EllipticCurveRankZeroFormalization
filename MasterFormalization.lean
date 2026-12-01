@@ -9,6 +9,7 @@ import Mathlib.AlgebraicGeometry.EllipticCurve.Affine
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic
 import EllipticCurveRankZero.MordellWeil
+import EllipticCurveRankZeroFormalization
 
 /-!
 # MasterFormalization
@@ -28,11 +29,9 @@ Kernel status: see the Kernel certificate CI run for this commit.
 
 namespace EllipticCurveRankZero
 
-def E_Q : WeierstrassCurve ℚ where
-  a₁ := 0; a₂ := 1; a₃ := 0; a₄ := 0; a₆ := -12
-
-def E'_Q : WeierstrassCurve ℚ where
-  a₁ := 0; a₂ := -14; a₃ := 0; a₄ := -15; a₆ := 0
+-- `E_Q` (`y² = x³ + x² - 12`) and `E'_Q` (`y² = x³ - 14x² - 15x`) are the definitions in
+-- `EllipticCurveRankZeroFormalization` (same coefficients as the copies this file used to declare; the
+-- duplicate declarations made the two modules impossible to import together).
 
 theorem E_Q_Δ : E_Q.Δ = -61440 := by
   simp [E_Q, WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄,
