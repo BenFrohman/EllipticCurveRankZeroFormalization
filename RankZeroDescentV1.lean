@@ -240,14 +240,24 @@ def nonSelmerClasses : List (ZMod 64) :=
 def isSquareMod64 (x : ZMod 64) : Bool :=
   (List.finRange 64).any fun w => w * w == x
 
-/-- The check for one class `d` (`u`, `v : Fin 64` are read in `ZMod 64` via their values). -/
+/-- Bit mask of the squares modulo 64 (bit `r` set iff `r` is a square mod 64). -/
+def sqMask64 : ℕ := (List.range 64).foldl (fun acc w => acc ||| (1 <<< (w * w % 64))) 0
+
+/-- The check for one class `d`: for all `u, v` mod 64 with `u` or `v` odd,
+`d * (d ^ 2 u ^ 4 - 14 d u ^ 2 v ^ 2 - 15 v ^ 4)` is not a square mod 64. Same predicate as the
+`isSquareMod64` formulation above, evaluated on the residues `d.val, u, v < 64` with natural
+arithmetic reduced mod 64 at each step (the `ZMod 64` ring operations are too heavy for the
+kernel evaluator). -/
 def mod64Row (d : ZMod 64) : Bool :=
-  (List.finRange 64).all fun u =>
-    (List.finRange 64).all fun v =>
-      if (u.val % 2 == 1) || (v.val % 2 == 1) then
-        !isSquareMod64 (d * (d ^ 2 * ((u.val : ℕ) : ZMod 64) ^ 4 -
-          14 * d * ((u.val : ℕ) : ZMod 64) ^ 2 * ((v.val : ℕ) : ZMod 64) ^ 2 -
-          15 * ((v.val : ℕ) : ZMod 64) ^ 4))
+  let dm := d.val
+  (List.range 64).all fun u =>
+    (List.range 64).all fun v =>
+      if u % 2 == 1 || v % 2 == 1 then
+        let u2 := u * u % 64
+        let v2 := v * v % 64
+        let q := (dm * dm % 64 * (u2 * u2 % 64) + 64 * 64 - 14 * dm % 64 * (u2 * v2 % 64) % 64
+                  + 64 * 64 - 15 * (v2 * v2 % 64) % 64) % 64
+        (sqMask64 >>> (dm * q % 64)) % 2 != 1
       else true
 
 def checkMod64Obstruction : Bool :=

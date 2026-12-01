@@ -182,20 +182,28 @@ theorem phi_hat_Q_15  : phi_hat Q_15  = T_shift := by simp [phi_hat, Q_15, T_shi
 def nonSelmerClasses : List ℤ :=
   [-30, -10, -6, -5, -3, -2, 2, 3, 5, 6, 10, 30]
 
-/-- The squares modulo 64, as residues `0 ≤ r < 64`. -/
-def squaresMod64 : List ℕ := (List.range 64).map fun w => w * w % 64
+/-- Bit mask of the squares modulo `m`: bit `r` is set iff `r ≡ w ^ 2 (mod m)` for some `w`. -/
+def sqMask (m : ℕ) : ℕ := (List.range m).foldl (fun acc w => acc ||| (1 <<< (w * w % m))) 0
+
+/-- `isRes m r`: the residue `r < m` is a square modulo `m`. -/
+def isRes (m r : ℕ) : Bool := (sqMask m >>> r) % 2 == 1
 
 /-- `isInsolubleMod64 d`: for every `(u, v)` modulo 64 with `u` or `v` odd,
 `d * (d ^ 2 u ^ 4 - 14 d u ^ 2 v ^ 2 - 15 v ^ 4)` is not a square modulo 64, so
 `d w ^ 2 = d ^ 2 u ^ 4 - 14 d u ^ 2 v ^ 2 - 15 v ^ 4` (multiply by `d`) has no solution
-modulo 64 with `u` or `v` odd. Full enumeration over all `64 * 64` pairs (no placeholder). -/
+modulo 64 with `u` or `v` odd. Full enumeration over all `64 * 64` pairs (no placeholder);
+the quartic is reduced modulo 64 step by step in `ℕ` (`dm = d mod 64`, subtractions made
+non-negative by adding `64 * 64`) so the kernel only does small natural-number arithmetic. -/
 def isInsolubleMod64 (d : ℤ) : Bool :=
+  let dm := (d % 64).toNat
   (List.range 64).all fun u =>
     (List.range 64).all fun v =>
       if u % 2 == 1 || v % 2 == 1 then
-        !(squaresMod64.contains
-          ((d * (d ^ 2 * (u : ℤ) ^ 4 - 14 * d * (u : ℤ) ^ 2 * (v : ℤ) ^ 2 - 15 * (v : ℤ) ^ 4))
-            % 64).toNat)
+        let u2 := u * u % 64
+        let v2 := v * v % 64
+        let q := (dm * dm % 64 * (u2 * u2 % 64) + 64 * 64 - 14 * dm % 64 * (u2 * v2 % 64) % 64
+                  + 64 * 64 - 15 * (v2 * v2 % 64) % 64) % 64
+        !isRes 64 (dm * q % 64)
       else true
 
 -- `decide!` is Lean v4.14.0's kernel-only `decide` (the later `decide +kernel`).
@@ -281,14 +289,11 @@ def sqrtSearch (n : ℕ) : ℕ → ℕ → ℕ → ℕ
       let mid := (lo + hi) / 2
       if mid * mid ≤ n then sqrtSearch n fuel mid hi else sqrtSearch n fuel lo mid
 
-/-- Residues mod `m` that are squares. -/
-def squaresMod (m : ℕ) : List ℕ := (List.range m).map fun w => w * w % m
-
 /-- `isSquareNat n = false` only if `n` is not a perfect square: either `n` is a non-square
-modulo 64, 63 or 65, or the exact integer square root squared differs from `n`. -/
+modulo 64, 63, 65 or 11, or the integer square root found by `sqrtSearch`, squared, differs
+from `n`. -/
 def isSquareNat (n : ℕ) : Bool :=
-  (squaresMod 64).contains (n % 64) && (squaresMod 63).contains (n % 63) &&
-    (squaresMod 65).contains (n % 65) &&
+  isRes 64 (n % 64) && isRes 63 (n % 63) && isRes 65 (n % 65) && isRes 11 (n % 11) &&
     (let r := sqrtSearch n 64 0 (n + 1); r * r == n)
 
 /-- Exhaustive box: for `1 ≤ v ≤ 56` and `1 ≤ p ≤ 3157` with `gcd p v = 1`,
