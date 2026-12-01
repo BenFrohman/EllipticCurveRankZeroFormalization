@@ -1,0 +1,25 @@
+{
+  "repository": "https://github.com/BenFrohman/EllipticCurveRankZeroFormalization",
+  "semantics_module": "EllipticCurveRankZero/Semantics.lean",
+  "formal_claim_sha256": "918186fa177b45c94de2d8e94ce191b6689d2cbacb2c35b9395e659b3cb72113",
+  "paper_claim_sha256": "464223f01b25f56f232c7480273141115fb219f33cfb329f3ec90ec5ff89575f",
+  "paper_statement_file": "paper/main-theorem.tex",
+  "paper_statement_sha256": "9ebb17b12f6b23c4e82013ea6fbc1f9943eaa53ada521d01d4eda8a58b148bb1",
+  "paper_statement_text": "Let $E/\\mathbb{Q}$ be the elliptic curve $y^2 = x^3 + x^2 - 12$ and let $T = (2,0)$. Then $E(\\mathbb{Q}) = \\{\\mathcal{O}, T\\}$, and the Mordell--Weil rank of $E$ over $\\mathbb{Q}$ is $0$.",
+  "paper": "paper/frohman-ec-rank0.tex (Theorem 1.1, Section 1); DOI 10.5281/zenodo.24699236",
+  "statement_commit": "e729cede6e2645c182c66ecfdd971fc8e69a68da",
+  "statement_commit_note": "formal_claim and paper_claim definitions are unchanged since this commit; only the doc comment (quote source, sha256) changed",
+  "toolchain": "leanprover/lean4:v4.14.0",
+  "mathlib": "v4.14.0",
+  "locked_theorems": [
+    "EllipticCurveRankZero.Semantics.intended_correspondence",
+    "EllipticCurveRankZero.Semantics.formal_claim_holds",
+    "EllipticCurveRankZero.Semantics.paper_claim_holds",
+    "EllipticCurveRankZero.rank_zero_and_rational_points"
+  ],
+  "approval": {
+    "by": "Benjamin Stanley Frohman, recorded under the author's standing rule (approval is auto-recorded when the Lean kernel statement and the matching paper statement are aligned and all other checks pass); not an individual sign-off on this transcription",
+    "date": "2026-12-01 (Texas)",
+    "scope": "E(Q) = {O, (2,0)} and Mordell-Weil rank 0 only; no Tate-Shafarevich (Sha) claim"
+  }
+}

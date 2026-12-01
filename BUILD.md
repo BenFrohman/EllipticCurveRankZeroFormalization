@@ -1,36 +1,19 @@
-# Local Build Instructions
+# Local build instructions
 
-This environment does not have Lean/Lake installed, so kernel verification must be performed locally.
+Prerequisite: [elan](https://github.com/leanprover/elan) (it installs `leanprover/lean4:v4.14.0` from `lean-toolchain`).
 
-## Prerequisites
+```bash
+git clone https://github.com/BenFrohman/EllipticCurveRankZeroFormalization.git
+cd EllipticCurveRankZeroFormalization
+lake exe cache get   # prebuilt Mathlib v4.14.0, pinned in lake-manifest.json
+lake build
+```
 
-1. Install elan (Lean version manager):
-   ```bash
-   curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh
-   source $HOME/.elan/env
-   ```
+Expected outcome: `lake build` succeeds for all 12 library modules with no `declaration uses 'sorry'`.
+`#print axioms` on the locked theorems (`lake env lean scripts/TruthGateAxioms.lean`) reports only
+`propext`, `Classical.choice`, `Quot.sound`.
 
-2. Clone the repository:
-   ```bash
-   git clone https://github.com/BenFrohman/EllipticCurveRankZeroFormalization.git
-   cd EllipticCurveRankZeroFormalization
-   ```
+Paper: `cd paper && latexmk -pdf frohman-ec-rank0.tex` (needs a TeX Live with `amsart`, `listings`,
+and the `OT2` font encoding from `texlive-lang-cyrillic`).
 
-3. Install the toolchain (matches lean-toolchain file):
-   ```bash
-   elan toolchain install leanprover/lean4:v4.14.0
-   ```
-
-4. Update dependencies and build:
-   ```bash
-   lake update
-   lake build
-   ```
-
-## Expected outcome
-
-If the formalization is complete and zero-sorry, `lake build` succeeds with no errors. Current files contain verified algebraic identities, local solubility lemmas, composition, and height sketches; remaining assembly may still have open items depending on the exact module.
-
-## Notes on the curve
-
-The model is E : y^{2} = x^{3} + x^{2} - 12 with Δ = -61440. LMFDB/Cremona tables list related conductor-960 curves; the rank-zero claim is for this specific model via the 2-isogeny descent formalized here.
+Curve: `E : y² = x³ + x² − 12`, `Δ = −61440 = −2¹²·3·5`, conductor 240 (PARI/GP; not formalized).

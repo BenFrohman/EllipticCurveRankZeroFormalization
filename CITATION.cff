@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite the paper below."
+title: "The Mordell–Weil group of y^2 = x^3 + x^2 - 12 is Z/2Z: a kernel-checked 2-isogeny descent in Lean 4"
+authors:
+  - family-names: Frohman
+    given-names: Benjamin Stanley
+    alias: B.S. Frohman
+    orcid: "https://orcid.org/0009-0006-7068-3718"
+    affiliation: "Independent Researcher, Texas, United States"
+doi: 10.5281/zenodo.24699236
+date-released: 2026-12-01
+license: Apache-2.0
+repository-code: "https://github.com/BenFrohman/EllipticCurveRankZeroFormalization"
+keywords:
+  - elliptic curves
+  - Mordell-Weil group
+  - 2-isogeny descent
+  - Lean 4
+  - Mathlib
+  - formal verification
+preferred-citation:
+  type: article
+  title: "The Mordell–Weil group of y^2 = x^3 + x^2 - 12 is Z/2Z: a kernel-checked 2-isogeny descent in Lean 4"
+  authors:
+    - family-names: Frohman
+      given-names: Benjamin Stanley
+      alias: B.S. Frohman
+      orcid: "https://orcid.org/0009-0006-7068-3718"
+      affiliation: "Independent Researcher, Texas, United States"
+  doi: 10.5281/zenodo.24699236
+  year: 2026
+  publisher:
+    name: Zenodo
+  license: CC-BY-4.0
